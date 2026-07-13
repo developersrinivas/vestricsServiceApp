@@ -1,0 +1,75 @@
+# Resolve react_native_pods.rb with node to allow for hoisting
+require Pod::Executable.execute_command('node', ['-p',
+  'require.resolve(
+    "react-native/scripts/react_native_pods.rb",
+    {paths: [process.argv[1]]},
+  )', __dir__]).strip
+
+# Resolve react-native-permissions setup script.
+require Pod::Executable.execute_command('node', ['-p',
+  'require.resolve(
+    "react-native-permissions/scripts/setup.rb",
+    {paths: [process.argv[1]]},
+  )', __dir__]).strip
+
+platform :ios, min_ios_version_supported
+prepare_react_native_project!
+
+setup_permissions([
+  'Camera',
+  'Notifications',
+  'PhotoLibrary',
+  'PhotoLibraryAddOnly',
+])
+
+linkage = ENV['USE_FRAMEWORKS']
+if linkage != nil
+  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+  use_frameworks! :linkage => linkage.to_sym
+  $RNFirebaseAsStaticFramework = true
+end
+
+target 'sapbos' do
+  config = use_native_modules!
+
+  # Keep modular headers scoped to Firebase deps only.
+  pod 'Firebase', :modular_headers => true
+  pod 'FirebaseCore', :modular_headers => true
+  pod 'GoogleUtilities', :modular_headers => true
+
+  use_react_native!(
+    :path => config[:reactNativePath],
+    # An absolute path to your application root.
+    :app_path => "#{Pod::Config.instance.installation_root}/.."
+  )
+
+  post_install do |installer|
+    # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
+    react_native_post_install(
+      installer,
+      config[:reactNativePath],
+      :mac_catalyst_enabled => false,
+      # :ccache_enabled => true
+    )
+
+    # Work around Xcode module-header validation when pods are built as frameworks.
+    # Yoga and several React Native pods can fail with non-modular include errors
+    # unless this is enabled at the pod target level.
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |build_config|
+        build_config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
+
+        next unless target.name == 'fmt'
+
+        other_cxx_flags = build_config.build_settings['OTHER_CPLUSPLUSFLAGS']
+        other_cxx_flags = ['$(inherited)'] if other_cxx_flags.nil?
+        other_cxx_flags = [other_cxx_flags] unless other_cxx_flags.is_a?(Array)
+        unless other_cxx_flags.include?('-DFMT_USE_CONSTEVAL=0')
+          other_cxx_flags << '-DFMT_USE_CONSTEVAL=0'
+        end
+        build_config.build_settings['OTHER_CPLUSPLUSFLAGS'] = other_cxx_flags
+        build_config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+      end
+    end
+  end
+end

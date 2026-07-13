@@ -1,0 +1,23 @@
+:root {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background:
+    radial-gradient(circle at top left, rgba(0, 123, 255, 0.14), transparent 28%),
+    linear-gradient(180deg, #f4f8fd 0%, #eef4fb 100%);
+  color: #0f172a;
+}
+
+button,
+select {
+  font: inherit;
+}

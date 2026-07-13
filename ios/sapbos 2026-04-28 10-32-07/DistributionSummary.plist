@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>sapbos.ipa</key>
+	<array>
+		<dict>
+			<key>architectures</key>
+			<array>
+				<string>arm64</string>
+			</array>
+			<key>buildNumber</key>
+			<string>5</string>
+			<key>certificate</key>
+			<dict>
+				<key>SHA1</key>
+				<string>B3344FD4F1E1932F9D16C6B471AC5E9DCDACAEED</string>
+				<key>dateExpires</key>
+				<string>02/11/26</string>
+				<key>type</key>
+				<string>Cloud Managed Apple Distribution</string>
+			</dict>
+			<key>embeddedBinaries</key>
+			<array>
+				<dict>
+					<key>architectures</key>
+					<array>
+						<string>arm64</string>
+					</array>
+					<key>buildNumber</key>
+					<string>0.12.0</string>
+					<key>certificate</key>
+					<dict>
+						<key>SHA1</key>
+						<string>B3344FD4F1E1932F9D16C6B471AC5E9DCDACAEED</string>
+						<key>dateExpires</key>
+						<string>02/11/26</string>
+						<key>type</key>
+						<string>Cloud Managed Apple Distribution</string>
+					</dict>
+					<key>name</key>
+					<string>hermes.framework</string>
+					<key>team</key>
+					<dict>
+						<key>id</key>
+						<string>49JK3A44AQ</string>
+						<key>name</key>
+						<string>VESTRICS SOLUTIONS PRIVATE LIMITED</string>
+					</dict>
+					<key>versionNumber</key>
+					<string>0.12.0</string>
+				</dict>
+			</array>
+			<key>entitlements</key>
+			<dict>
+				<key>application-identifier</key>
+				<string>49JK3A44AQ.com.sapbos</string>
+				<key>aps-environment</key>
+				<string>production</string>
+				<key>com.apple.developer.team-identifier</key>
+				<string>49JK3A44AQ</string>
+				<key>get-task-allow</key>
+				<false/>
+			</dict>
+			<key>name</key>
+			<string>sapbos.app</string>
+			<key>profile</key>
+			<dict>
+				<key>UUID</key>
+				<string>9a6951b2-ae00-40da-bd31-ae553839c40b</string>
+				<key>dateExpires</key>
+				<string>02/11/26</string>
+				<key>name</key>
+				<string>iOS Team Ad Hoc Provisioning Profile: com.sapbos</string>
+			</dict>
+			<key>team</key>
+			<dict>
+				<key>id</key>
+				<string>49JK3A44AQ</string>
+				<key>name</key>
+				<string>VESTRICS SOLUTIONS PRIVATE LIMITED</string>
+			</dict>
+			<key>versionNumber</key>
+			<string>1.0</string>
+		</dict>
+	</array>
+</dict>
+</plist>

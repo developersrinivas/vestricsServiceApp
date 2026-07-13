@@ -1,0 +1,165 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
+apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
+apply plugin: "com.google.gms.google-services"
+
+/**
+ * Auto Versioning Logic
+ */
+def getVersionCode() {
+    def versionCode = 1
+    def versionFile = file("version.properties")
+
+    if (versionFile.exists()) {
+        def Properties props = new Properties()
+        props.load(new FileInputStream(versionFile))
+        versionCode = (props['VERSION_CODE'] as Integer) + 1
+        props['VERSION_CODE'] = versionCode.toString()
+        props.store(new FileOutputStream(versionFile), null)
+    } else {
+        versionFile.withWriter { writer ->
+            writer.write("VERSION_CODE=1")
+        }
+    }
+
+    return versionCode
+}
+
+def getVersionName() {
+    return "1.0.${getVersionCode()}"
+}
+
+react {
+    autolinkLibrariesWithApp()
+}
+
+def enableProguardInReleaseBuilds = true
+def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
+
+project.ext.vectoricons = [
+    iconFontNames: [
+        'MaterialIcons.ttf',
+        'Ionicons.ttf',
+        'Entypo.ttf',
+        'FontAwesome.ttf'
+    ]
+]
+
+project.ext.react = [
+    enableHermes: true,
+    hermesEnabled: false
+]
+
+android {
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+    namespace "com.sapbos"
+    
+    externalNativeBuild {
+        cmake {
+            version "4.1.2"
+        }
+    }
+
+
+    defaultConfig {
+        applicationId "com.sapbos"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 6
+        versionName "1.5"   
+    }
+
+    splits {
+        abi {
+            enable true
+            reset()
+            include "x86", "x86_64", "armeabi-v7a", "arm64-v8a"
+            universalApk true
+        }
+    }
+
+signingConfigs {
+    debug {
+        storeFile file('debug.keystore')
+        storePassword 'android'
+        keyAlias 'androiddebugkey'
+        keyPassword 'android'
+    }
+    release {
+        storeFile file(MYAPP_UPLOAD_STORE_FILE)
+        storePassword MYAPP_UPLOAD_STORE_PASSWORD
+        keyAlias MYAPP_UPLOAD_KEY_ALIAS
+        keyPassword MYAPP_UPLOAD_KEY_PASSWORD
+    }
+}
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+
+    packagingOptions {
+        pickFirst "**/*.so"
+    }
+}
+
+dependencies {
+    implementation("com.facebook.react:react-android")
+    implementation project(':react-native-fs')
+    implementation project(':react-native-background-actions')
+    // implementation 'com.google.mlkit:barcode-scanning:17.2.0'
+    implementation(platform("com.google.firebase:firebase-bom:34.2.0"))
+    implementation("com.google.firebase:firebase-analytics")
+    implementation "com.google.firebase:firebase-messaging"
+
+    // Fix libgifimage.so 16KB page alignment (Fresco 3.6.0 is compliant)
+    implementation("com.facebook.fresco:animated-gif:3.6.0")
+
+    if (hermesEnabled.toBoolean()) {
+        implementation("com.facebook.react:hermes-android")
+    } else {
+        implementation jscFlavor
+    }
+}
+
+// Force 16KB aligned libc++_shared.so from NDK 27+ for Play Store compliance
+tasks.whenTaskAdded { task ->
+    if (task.name.startsWith("merge") && task.name.endsWith("NativeLibs")) {
+        task.doLast {
+            def ndkDir = android.ndkDirectory
+            def isWindows = org.gradle.internal.os.OperatingSystem.current().isWindows()
+            def host = isWindows ? "windows-x86_64" : (org.gradle.internal.os.OperatingSystem.current().isMacOsX() ? "darwin-x86_64" : "linux-x86_64")
+            def sysrootLibDir = new File(ndkDir, "toolchains/llvm/prebuilt/${host}/sysroot/usr/lib")
+
+            def abiMap = [
+                "arm64-v8a"   : "aarch64-linux-android",
+                "armeabi-v7a" : "arm-linux-androideabi",
+                "x86"         : "i686-linux-android",
+                "x86_64"      : "x86_64-linux-android"
+            ]
+
+            def variant = task.name.replace("merge", "").replace("NativeLibs", "").toLowerCase()
+            def mergedJniLibsDir = new File(buildDir, "intermediates/merged_native_libs/${variant}/out/lib")
+
+            abiMap.each { abi, ndkAbi ->
+                def ndkLibc = new File(sysrootLibDir, "${ndkAbi}/libc++_shared.so")
+                def targetLibc = new File(mergedJniLibsDir, "${abi}/libc++_shared.so")
+                if (ndkLibc.exists() && targetLibc.exists()) {
+                    ant.copy(file: ndkLibc, tofile: targetLibc, overwrite: true)
+                    println "Successfully forced 16KB aligned libc++_shared.so for ABI: ${abi}"
+                }
+            }
+        }
+    }
+}

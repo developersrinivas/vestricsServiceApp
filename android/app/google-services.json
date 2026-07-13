@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "166133268303",
+    "project_id": "serviceapp-987b3",
+    "storage_bucket": "serviceapp-987b3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:166133268303:android:1dcff81966d75827914f3a",
+        "android_client_info": {
+          "package_name": "com.sapbos"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSuL2sF12KmKfrdItPw3320GVUnybNCkc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
